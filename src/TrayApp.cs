@@ -707,6 +707,41 @@ namespace Stillpoint
 
         public List<RoamGap> RoamGaps => Roam.ParseGaps(Settings.RoamGaps);
 
+        double roamLeftWas = -1;
+        DateTime roamDoneOn;
+        int roamLine = -1;
+        ReminderPopup roamCard;
+        readonly Random roamRandom = new Random();
+
+        void WatchRoam()
+        {
+            var now = DateTime.Now;
+            var roam = Roam.Today(Tracker.Sessions, Tracker.Current, now, RoamFrom, RoamGaps);
+            if (roamLeftWas >= 0.5 && roam.Left < 0.5 && !roam.Running && roam.Full > 0) roamDoneOn = now.Date;
+            roamLeftWas = roam.Left;
+            if (roamDoneOn != now.Date || Tracker.IdleSeconds > 5 || popup != null || awayPopup != null || askingName || shutDown) return;
+            roamDoneOn = default(DateTime);
+            CelebrateRoam();
+        }
+
+        void CelebrateRoam()
+        {
+            int pick = roamRandom.Next(Voice.RoamDone.Length - (roamLine < 0 ? 0 : 1));
+            if (roamLine >= 0 && pick >= roamLine) pick++;
+            roamLine = pick;
+            string line = Voice.RoamDone[pick];
+            if (Settings.StoneOn && form.Visible && form.WindowState != FormWindowState.Minimized && Form.ActiveForm == form)
+            {
+                form.CelebrateRoam(line);
+                return;
+            }
+            roamCard?.Close();
+            var card = new ReminderPopup(line, "Free roam is all used up. Back to it when you're ready.", Settings.StoneOn ? MiniMood.Happy : (MiniMood?)null, "Thanks", null);
+            card.FormClosed += (s, e) => { if (roamCard == s) roamCard = null; };
+            roamCard = card;
+            card.ShowAnimated(14);
+        }
+
         void SetRunning(bool running, bool continueLast = false)
         {
             Apply(() =>
@@ -794,6 +829,7 @@ namespace Stillpoint
                 MaybeRecall();
             }
             TrackSeen();
+            WatchRoam();
             if (secondsAlive % 10 == 0) ApplyTheme();
             if (++secondsAlive == 120 && justUpdated) Updater.CleanUp(Application.ExecutablePath);
             TryQuietUpdate();
@@ -1000,6 +1036,7 @@ namespace Stillpoint
             shutDown = true;
             popup?.Close();
             awayPopup?.Close();
+            roamCard?.Close();
             buddy?.Close();
             buddy = null;
             tray.Visible = false;

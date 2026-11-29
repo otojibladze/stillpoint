@@ -131,6 +131,8 @@ namespace Stillpoint
 
         public void ShowAway(AwayReport report) => ring.ShowAway(report);
 
+        public void CelebrateRoam(string line) => ring.CelebrateRoam(line);
+
         public void Recall(string text) => ring.Recall(text);
 
         protected override void OnLoad(EventArgs e)

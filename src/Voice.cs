@@ -5,6 +5,17 @@ namespace Stillpoint
 {
     static class Voice
     {
+        public static readonly string[] RoamDone =
+        {
+            "Your spine thanks you.",
+            "Good job!",
+            "A small stretch felt good, didn't it?",
+            "A small walk a day keeps the chair away.",
+            "Do your legs feel more relaxed?",
+            "Well done, my friend!",
+            "The slouched posture never looked good on you!",
+        };
+
         static readonly Dictionary<Beat, string[]> Beats = new Dictionary<Beat, string[]>
         {
             [Beat.Dew] = new[] { "Good morning! Shaking off the dew.", "Morning. The dew is cold today.", "Morning. Again. Every single day.", "Morning. Did you sleep okay?" },

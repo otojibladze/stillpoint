@@ -115,6 +115,57 @@ namespace Stillpoint
             if (!screen.Equals(Screen.FromControl(this))) PlaceOn(screen);
         }
 
+        Frames motion;
+        Timer linger;
+        Point home;
+        float motionK;
+        bool leaving;
+
+        public void ShowAnimated(double stayFor)
+        {
+            FitSize();
+            PlaceOn(Screen.FromPoint(Cursor.Position));
+            home = Location;
+            Opacity = 0;
+            Location = new Point(home.X, home.Y + Drift);
+            Show();
+            motion = new Frames(Animate);
+            motion.Start();
+            linger = new Timer { Interval = (int)(stayFor * 1000) };
+            linger.Tick += (s, e) => { linger.Stop(); FadeAway(); };
+            linger.Start();
+        }
+
+        int Drift => (int)Math.Round(18 * AutoScaleFactor.Height);
+
+        void FadeAway()
+        {
+            if (IsDisposed || leaving) return;
+            leaving = true;
+            motion?.Start();
+        }
+
+        bool Animate(float dt)
+        {
+            if (IsDisposed) return false;
+            motionK = Math.Max(0, Math.Min(1, motionK + dt / (leaving ? -0.3f : 0.35f)));
+            float e = 1 - (1 - motionK) * (1 - motionK) * (1 - motionK);
+            Opacity = e;
+            Location = new Point(home.X, home.Y + (int)Math.Round(Drift * (1 - e)));
+            if (leaving && motionK <= 0) { BeginInvoke((Action)Close); return false; }
+            return leaving || motionK < 1;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                motion?.Dispose();
+                linger?.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
         void PlaceOn(Screen screen)
         {
             var area = screen.WorkingArea;

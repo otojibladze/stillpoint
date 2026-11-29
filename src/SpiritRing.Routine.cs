@@ -19,7 +19,7 @@ namespace Stillpoint
         readonly HashSet<string> beatsDone = new HashSet<string>();
 
         bool BeatActive(float t) => beat != Beat.None && t >= beatT && t < beatT + beatLen;
-        bool ReactionActive(float t) => t - startleT < 1.1f || t - reunionT < 7.6f || t - danceT < 3.4f || t - partyT < 4.2f;
+        bool ReactionActive(float t) => t - startleT < 1.1f || t - reunionT < 7.6f || t - danceT < 3.4f || t - partyT < 4.2f || t - roamPartyT < 3.6f;
         bool Busy(float t) => BeatActive(t) || ReactionActive(t);
 
         Moment MomentNow() => new Moment
@@ -200,6 +200,13 @@ namespace Stillpoint
             float dt0 = t - danceT;
             if (dt0 >= 0 && dt0 < 3.4f)
                 Blend(p, Window(0, 3.4f, dt0, 0.3f), 0, 0, 0.14f * Sin(dt0 * 7), -Math.Abs(Sin(dt0 * 7)) * 5, 1, 1, Eyes.Happy, Mouth.Grin);
+            float rp = t - roamPartyT;
+            if (rp >= 0 && rp < 3.6f)
+            {
+                float hop = rp > 0.2f && rp < 1.8f ? Math.Abs(Sin((rp - 0.2f) / 0.8f * Pi)) : 0;
+                Blend(p, Window(0, 3.6f, rp, 0.3f), 0.55f, 0.35f, 0.05f * Sin(rp * 4), -9 * hop, 1 - 0.02f * hop, 1 + 0.04f * hop, Eyes.Happy, Mouth.Grin);
+                p.Blush = Math.Max(p.Blush, 0.65f);
+            }
             float pt = t - partyT;
             if (pt >= 0 && pt < 4.2f)
             {
