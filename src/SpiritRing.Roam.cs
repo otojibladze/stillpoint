@@ -37,7 +37,7 @@ namespace Stillpoint
             roamPartyT = t;
             StopBeat(t);
             nextAct = Math.Max(nextAct, t + 9);
-            if (line != null) Later(line, t + 1.1f, 4.2f);
+            if (line != null) Later(line, t + 1.1f, 5f);
         }
 
         void DrawRoam(Graphics g)

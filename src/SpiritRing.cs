@@ -108,7 +108,7 @@ namespace Stillpoint
         readonly List<(float At, string Text, float Seconds)> pending = new List<(float At, string Text, float Seconds)>();
         bool bubbleThought;
 
-        Font timeFont, captionFont, bubbleFont, plainFont, roamFont, roamCapFont;
+        Font timeFont, captionFont, bubbleFont, plainFont, roamFont, roamCapFont, gooFont;
         bool plain;
 
         public bool Plain
@@ -1188,6 +1188,7 @@ namespace Stillpoint
             plainFont?.Dispose();
             roamFont?.Dispose();
             roamCapFont?.Dispose();
+            gooFont?.Dispose();
             float pt = 72f / Math.Max(1, DeviceDpi);
             timeFont = Theme.Light(Math.Max(6f, size * 0.1f * pt));
             captionFont = Theme.SemiBold(Math.Max(5f, size * 0.033f * pt));
@@ -1195,6 +1196,7 @@ namespace Stillpoint
             plainFont = Theme.Light(Math.Max(6f, size * 0.15f * pt));
             roamFont = Theme.SemiBold(Math.Max(5f, size * 0.043f * pt));
             roamCapFont = Theme.SemiBold(Math.Max(4f, size * 0.019f * pt));
+            gooFont = Theme.SemiBold(Math.Max(6f, size * 0.05f * pt));
         }
 
         void RenderPlain(Graphics g)
@@ -1513,6 +1515,7 @@ namespace Stillpoint
             if (bubble == null || t >= bubbleEnd) return;
             float a = Math.Min(1, (t - bubbleT0) / 0.25f) * Math.Min(1, (bubbleEnd - t) / 0.25f);
             if (a <= 0) return;
+            if (GooArt.Has(bubble)) { DrawGooBubble(g, t, o, s, a); return; }
             float maxWidth = 272 * s;
             float padX = 12 * s, padY = 8 * s, lineH = bubbleFont.SizeInPoints * g.DpiY / 72f * 1.25f;
             var lines = new List<string> { bubble };
@@ -1529,7 +1532,15 @@ namespace Stillpoint
             float textWidth = 0;
             foreach (var line in lines) textWidth = Math.Max(textWidth, Measure(g, line, bubbleFont).Width);
             float w = Math.Min(maxWidth, textWidth + padX * 2), h = lineH * lines.Count + padY * 2;
-            float cx = o.X + 150 * s, top = o.Y + 22 * s + (1 - a) * 6 * s;
+            float cx = o.X + 150 * s;
+            var rect = BubbleBox(g, cx, o.Y + 22 * s + (1 - a) * 6 * s, w, h, s, a);
+            var color = SpiritArt.Mix(Theme.Surface, bubbleThought ? Theme.Muted : Theme.Ink, a);
+            for (int i = 0; i < lines.Count; i++)
+                CenteredText(g, lines[i], bubbleFont, color, cx, rect.Y + padY + lineH * (i + 0.5f));
+        }
+
+        RectangleF BubbleBox(Graphics g, float cx, float top, float w, float h, float s, float a)
+        {
             var rect = new RectangleF(cx - w / 2, top, w, h);
             using (var path = Draw.Rounded(rect, 12 * s))
             {
@@ -1540,9 +1551,16 @@ namespace Stillpoint
             using (var path = Draw.Rounded(rect, 12 * s))
             using (var pen = new Pen(SpiritArt.Alpha(Theme.Border, a)))
                 g.DrawPath(pen, path);
-            var color = SpiritArt.Mix(Theme.Surface, bubbleThought ? Theme.Muted : Theme.Ink, a);
-            for (int i = 0; i < lines.Count; i++)
-                CenteredText(g, lines[i], bubbleFont, color, cx, rect.Y + padY + lineH * (i + 0.5f));
+            return rect;
+        }
+
+        void DrawGooBubble(Graphics g, float t, PointF o, float s, float a)
+        {
+            float padX = 12 * s, padY = 7 * s, cx = o.X + 150 * s;
+            var lines = GooArt.Wrap(g, bubble, gooFont, 272 * s - padX * 2);
+            var size = GooArt.Measure(g, lines, gooFont);
+            var rect = BubbleBox(g, cx, o.Y + 22 * s + (1 - a) * 6 * s, size.Width + padX * 2, size.Height + padY * 2, s, a);
+            GooArt.DrawLines(g, bubble, lines, gooFont, cx, rect.Y + padY, t - bubbleT0, a);
         }
 
         protected override void Dispose(bool disposing)
@@ -1562,6 +1580,7 @@ namespace Stillpoint
                 plainFont?.Dispose();
                 roamFont?.Dispose();
                 roamCapFont?.Dispose();
+                gooFont?.Dispose();
                 roamTip.Dispose();
             }
             base.Dispose(disposing);

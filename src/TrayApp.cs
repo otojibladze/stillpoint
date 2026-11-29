@@ -736,7 +736,7 @@ namespace Stillpoint
                 return;
             }
             roamCard?.Close();
-            var card = new ReminderPopup(line, "Free roam is all used up. Back to it when you're ready.", Settings.StoneOn ? MiniMood.Happy : (MiniMood?)null, "Thanks", null);
+            var card = new ReminderPopup(line, "Free roam is all used up. Back to it when you're ready.", Settings.StoneOn ? MiniMood.Happy : (MiniMood?)null, "Thanks", null, goo: true);
             card.FormClosed += (s, e) => { if (roamCard == s) roamCard = null; };
             roamCard = card;
             card.ShowAnimated(14);
