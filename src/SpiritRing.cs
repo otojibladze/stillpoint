@@ -388,8 +388,12 @@ namespace Stillpoint
             if (bits.Count < 220) bits.Add(p);
         }
 
+        const float SceneRadius = 137;
+
         void EmitDrifting(Particle p)
         {
+            float dx = Math.Min(Math.Abs(p.X - 150), SceneRadius - 4);
+            p.Y = Math.Max(p.Y, 150 - (float)Math.Sqrt(SceneRadius * SceneRadius - dx * dx) + 3 + Rand * 6);
             if (Rand < 0.5f)
             {
                 p.Back = true;
@@ -792,7 +796,7 @@ namespace Stillpoint
                         break;
                 }
                 float ox = q.X - 150, oy = q.Y - 150;
-                if (ox * ox + oy * oy > 137 * 137) bits.RemoveAt(i);
+                if (ox * ox + oy * oy > SceneRadius * SceneRadius) bits.RemoveAt(i);
             }
         }
 

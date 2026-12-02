@@ -542,7 +542,7 @@ namespace Stillpoint
                         break;
                     case Bit.Vapor: FillEllipse(g, Alpha(Color.White, a * 0.3f), 0, 0, q.Size * (1 + k * 1.8f), q.Size * (0.8f + k * 1.4f)); break;
                     case Bit.Snow:
-                        FillEllipse(g, Alpha(Hex(0xAEBBCB), a * 0.45f), 0, 0.3f, q.Size + 0.5f, q.Size + 0.5f);
+                        FillEllipse(g, Alpha(Hex(0x9AA9BD), a * 0.65f), 0, 0.35f, q.Size + 0.6f, q.Size + 0.6f);
                         FillEllipse(g, Alpha(Color.White, a), 0, 0, q.Size, q.Size);
                         break;
                     case Bit.Splash:
