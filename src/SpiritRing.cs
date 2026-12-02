@@ -390,16 +390,31 @@ namespace Stillpoint
 
         const float SceneRadius = 137;
 
-        void EmitDrifting(Particle p)
+        void EmitDrifting(Particle p, bool? back = null)
         {
-            float dx = Math.Min(Math.Abs(p.X - 150), SceneRadius - 4);
-            p.Y = Math.Max(p.Y, 150 - (float)Math.Sqrt(SceneRadius * SceneRadius - dx * dx) + 3 + Rand * 6);
-            if (Rand < 0.5f)
+            float dx = Math.Min(Math.Abs(p.X - 150), SceneRadius - 4), edge = SceneRadius - 0.5f;
+            p.Y = Math.Max(p.Y, 150 - (float)Math.Sqrt(edge * edge - dx * dx));
+            if (back ?? Rand < 0.5f)
             {
                 p.Back = true;
                 p.Target = 176 + Rand * 12;
             }
             Emit(p);
+        }
+
+        void EmitFlake(bool falling)
+        {
+            float depth = Rand, near = depth * depth;
+            EmitDrifting(new Particle
+            {
+                Kind = Bit.Snow,
+                X = 22 + Rand * 256,
+                Vx = Rand * 6 - 3,
+                Vy = (falling ? 13 : 9) + near * (falling ? 20 : 14),
+                Size = 0.55f + near * 1.35f,
+                Target = 178 + Rand * 46,
+                Life = 24,
+            }, depth < 0.55f);
         }
 
         float Rand => (float)rng.NextDouble();
@@ -622,19 +637,19 @@ namespace Stillpoint
         void EmitWeather(float dt)
         {
             bool winter = snowing;
-            rainAcc += dt * rainK * (winter ? 26 : 44);
+            rainAcc += dt * rainK * (winter ? 12 : 44);
             while (rainAcc >= 1)
             {
                 rainAcc -= 1;
-                if (winter) EmitDrifting(new Particle { Kind = Bit.Snow, X = 22 + Rand * 256, Y = 14 + Rand * 20, Vx = Rand * 8 - 4, Vy = 26 + Rand * 18, Size = 1 + Rand * 1.2f, Target = 178 + Rand * 46, Life = 12 });
+                if (winter) EmitFlake(true);
                 else EmitDrifting(new Particle { Kind = Bit.Rain, X = 30 + Rand * 250, Y = 12 + Rand * 30, Vx = -28, Vy = 240 + Rand * 50, Target = 176 + Rand * 50, Life = 2, Night = nightK });
             }
-            float ambient = winter ? 2.2f : season == Season.Spring ? 0.5f : season == Season.Autumn ? 0.45f : 0;
+            float ambient = winter ? 1.5f : season == Season.Spring ? 0.5f : season == Season.Autumn ? 0.45f : 0;
             ambientAcc += dt * ambient;
             while (ambientAcc >= 1)
             {
                 ambientAcc -= 1;
-                if (winter) EmitDrifting(new Particle { Kind = Bit.Snow, X = 22 + Rand * 256, Y = 14 + Rand * 20, Vx = Rand * 6 - 3, Vy = 14 + Rand * 12, Size = 0.8f + Rand * 1.1f, Target = 178 + Rand * 46, Life = 16 });
+                if (winter) EmitFlake(false);
                 else if (season == Season.Spring) EmitDrifting(new Particle { Kind = Bit.Petal, X = 20 + Rand * 70, Y = 40 + Rand * 70, Vx = 14 + Rand * 10, Vy = 8 + Rand * 6, Vr = Rand * 2 - 1, Size = 2.4f, Target = 180 + Rand * 40, Life = 11 });
                 else EmitDrifting(new Particle { Kind = Bit.Autumn, X = 16 + Rand * 50, Y = 40 + Rand * 90, Vx = 24 + Rand * 18, Vy = 9 + Rand * 8, Vr = 1.5f + Rand * 2, Size = 3.2f, Hue = rng.Next(4), Target = 180 + Rand * 40, Life = 11 });
             }

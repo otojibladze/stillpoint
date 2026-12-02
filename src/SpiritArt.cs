@@ -490,8 +490,13 @@ namespace Stillpoint
                     case Bit.Confetti: a = k < 0.8f ? 1 : (1 - k) * 5; break;
                     case Bit.Dirt: a = k < 0.6f ? 1 : (1 - k) / 0.4f; break;
                     case Bit.Rain:
-                    case Bit.Snow: a = Math.Min(1, (1 - k) * 4); break;
+                    case Bit.Snow: a = Math.Min(1, (1 - k) * 4) * (q.Back ? 0.6f : 1); break;
                     default: a = 1 - k; break;
+                }
+                if (q.Kind == Bit.Snow || q.Kind == Bit.Rain || q.Kind == Bit.Leaf || q.Kind == Bit.Autumn || q.Kind == Bit.Petal)
+                {
+                    float dx = q.X - 150, dy = q.Y - 150;
+                    a *= Smooth(137, 118, (float)Math.Sqrt(dx * dx + dy * dy));
                 }
                 a = Clamp(a, 0, 1);
                 if (q.Kind == Bit.Rain)

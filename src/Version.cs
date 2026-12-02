@@ -2,6 +2,6 @@
 {
     static class AppVersion
     {
-        public const string Text = "3.17.1";
+        public const string Text = "3.17.2";
     }
 }

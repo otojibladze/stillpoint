@@ -20,6 +20,7 @@ namespace Stillpoint
 
         public static readonly Release[] All =
         {
+            R("3.17.2", "2026-12-02", "Gentler, more natural snow: small faint flakes far away, a few bigger ones up close.", "Snowflakes, rain, leaves and petals drift in softly from the edge instead of popping up at the top."),
             R("3.17.1", "2026-12-02", "Snow and rain fall across the whole garden, not just over Pebble.", "Snowflakes are easier to see against the winter sky."),
             R("3.17.0", "2026-11-29", "The free roam cheers get little animated pixel icons on both sides and wobbly, gooey candy letters.", "Each cheer has its own pair: a wiggling spine and a beating heart, footsteps and a chair running away, sunglasses that shine, and more."),
             R("3.16.0", "2026-11-29", "When your free roam runs out, Pebble celebrates: the badge blooms with a check mark, Pebble hops and cheers you on.", "If the window is closed, a small card slides in near the clock instead. It shows when you're back at the computer."),
